@@ -1,0 +1,207 @@
+{% extends 'analisis/base.html' %}
+{% load custom_filters %}
+
+{% block title %}Resultados - Análisis Estadístico{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="mb-0"><i class="bi bi-table"></i> Resultados del Análisis</h3>
+                <a href="{% url 'limpiar_sesion' %}" class="btn btn-light">
+                    <i class="bi bi-arrow-left"></i> Nuevo Análisis
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <strong>Análisis completado exitosamente</strong><br>
+                    Tipo de análisis: <strong>
+                        {% if resultado.tipo == 'agrupado' %}
+                            Datos Agrupados
+                        {% else %}
+                            Datos No Agrupados
+                        {% endif %}
+                    </strong>
+                    | Total de observaciones: <strong>{{ resultado.n }}</strong>
+                </div>
+
+                <h4 class="mt-4 mb-3">
+                    <i class="bi bi-table"></i> Tabla de Distribución de Frecuencia
+                </h4>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover">
+                        <thead>
+                            <tr>
+                                {% if resultado.tipo == 'agrupado' %}
+                                    <th>Rango</th>
+                                {% endif %}
+                                <th>x</th>
+                                <th>f</th>
+                                <th>Fr</th>
+                                <th>Fr %</th>
+                                <th>F. Acum</th>
+                                <th>x·f</th>
+                                <th>x-μ</th>
+                                <th>(x-μ)²</th>
+                                <th>f·(x-μ)²</th>
+                                <th>(x-μ)³</th>
+                                <th>f·(x-μ)³</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for index, row in resultado.tabla.iterrows %}
+                            <tr>
+                                {% if resultado.tipo == 'agrupado' %}
+                                    <td>{{ row.Rango }}</td>
+                                {% endif %}
+                                <td>{{ row.x|floatformat:2 }}</td>
+                                <td>{{ row.f|floatformat:0 }}</td>
+                                <td>{{ row.Fr|floatformat:4 }}</td>
+                                <td>{{ row|get_item:"Fr%"|floatformat:2 }}%</td>
+                                <td>{{ row.F_Acum|floatformat:0 }}</td>
+                                <td>{{ row|get_item:"x·f"|floatformat:2 }}</td>
+                                <td>{{ row|get_item:"x-μ"|floatformat:2 }}</td>
+                                <td>{{ row|get_item:"(x-μ)²"|floatformat:2 }}</td>
+                                <td>{{ row|get_item:"f·(x-μ)²"|floatformat:2 }}</td>
+                                <td>{{ row|get_item:"(x-μ)³"|floatformat:2 }}</td>
+                                <td>{{ row|get_item:"f·(x-μ)³"|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                            <tr class="table-totales">
+                                {% if resultado.tipo == 'agrupado' %}
+                                    <td><strong>TOTALES</strong></td>
+                                {% endif %}
+                                <td></td>
+                                <td><strong>{{ resultado.totales.f|floatformat:0 }}</strong></td>
+                                <td><strong>{{ resultado.totales.Fr|floatformat:4 }}</strong></td>
+                                <td><strong>{{ resultado.totales|get_item:"Fr%"|floatformat:2 }}%</strong></td>
+                                <td></td>
+                                <td><strong>{{ resultado.totales|get_item:"x·f"|floatformat:2 }}</strong></td>
+                                <td></td>
+                                <td></td>
+                                <td><strong>{{ resultado.totales|get_item:"f·(x-μ)²"|floatformat:2 }}</strong></td>
+                                <td></td>
+                                <td><strong>{{ resultado.totales|get_item:"f·(x-μ)³"|floatformat:2 }}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <h4 class="mt-5 mb-3">
+                    <i class="bi bi-calculator-fill"></i> Cálculos Estadísticos
+                </h4>
+
+                <div class="formula-box">
+                    <h6><i class="bi bi-1-circle-fill text-primary"></i> Media (μ):</h6>
+                    <p class="mb-0">
+                        μ = Σ(x·f) / n = {{ resultado.totales|get_item:"x·f"|floatformat:2 }} / {{ resultado.n }}
+                        = <strong class="text-primary">{{ resultado.media|floatformat:4 }}</strong>
+                    </p>
+                </div>
+
+                <div class="formula-box">
+                    <h6><i class="bi bi-2-circle-fill text-primary"></i> Varianza (σ²):</h6>
+                    <p class="mb-0">
+                        σ² = Σf(x-μ)² / (n-1) = {{ resultado.totales|get_item:"f·(x-μ)²"|floatformat:2 }}
+                        / {{ resultado.n|add:"-1" }}
+                        = <strong class="text-primary">{{ resultado.varianza|floatformat:4 }}</strong>
+                    </p>
+                </div>
+
+                <div class="formula-box">
+                    <h6><i class="bi bi-3-circle-fill text-primary"></i> Desviación Estándar (σ):</h6>
+                    <p class="mb-0">
+                        σ = √σ² = √{{ resultado.varianza|floatformat:4 }}
+                        = <strong class="text-primary">{{ resultado.desviacion_estandar|floatformat:4 }}</strong>
+                    </p>
+                </div>
+
+                <div class="formula-box">
+                    <h6><i class="bi bi-4-circle-fill text-primary"></i> Coeficiente de Asimetría:</h6>
+                    <p class="mb-0">
+                        As = [Σf(x-μ)³ / n] / σ³ = [{{ resultado.totales|get_item:"f·(x-μ)³"|floatformat:2 }}
+                        / {{ resultado.n }}] / {{ resultado.desviacion_estandar|floatformat:4 }}³
+                        = <strong class="text-primary">{{ resultado.asimetria|floatformat:4 }}</strong>
+                    </p>
+                </div>
+
+                <div class="interpretacion-box">
+                    <h5><i class="bi bi-lightbulb-fill text-warning"></i> Interpretación</h5>
+                    <p class="mb-0"><strong>{{ resultado.interpretacion_asimetria }}</strong></p>
+                    <hr>
+                    <small class="text-muted">
+                        {% if resultado.asimetria > 0 %}
+                            La distribución está sesgada hacia la derecha, con una cola más larga del lado positivo.
+                        {% elif resultado.asimetria < 0 %}
+                            La distribución está sesgada hacia la izquierda, con una cola más larga del lado negativo.
+                        {% else %}
+                            La distribución es simétrica respecto a la media.
+                        {% endif %}
+                    </small>
+                </div>
+
+                <h4 class="mt-5 mb-3">
+                    <i class="bi bi-download"></i> Exportar Reporte
+                </h4>
+
+                <form method="post" id="formExportar" class="mb-3">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="nombre_institucion" class="form-label">Nombre de la Institución:</label>
+                            <input type="text" class="form-control" id="nombre_institucion"
+                                   name="nombre_institucion" value="UNIVERSIDAD MARIANO GÁLVEZ DE GUATEMALA" required>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label for="centro_universitario" class="form-label">Centro Universitario:</label>
+                            <input type="text" class="form-control" id="centro_universitario"
+                                   name="centro_universitario" value="CENTRO UNIVERSITARIO EL NARANJO" required>
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label for="carrera" class="form-label">Carrera:</label>
+                            <input type="text" class="form-control" id="carrera"
+                                   name="carrera" value="INGENIERÍA EN SISTEMAS DE INFORMACIÓN" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="codigo_curso" class="form-label">Código del Curso:</label>
+                            <input type="text" class="form-control" id="codigo_curso"
+                                   name="codigo_curso" value="9390-019-ESTADÍSTICA I" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="nombre_variable" class="form-label">Nombre de la Variable:</label>
+                            <input type="text" class="form-control" id="nombre_variable"
+                                   name="nombre_variable" value="Edad(x)" required>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button type="button" class="btn btn-danger btn-lg" onclick="exportarPDF()">
+                            <i class="bi bi-file-pdf"></i> Descargar PDF
+                        </button>
+                        <button type="button" class="btn btn-info btn-lg" onclick="exportarDOCX()">
+                            <i class="bi bi-file-word"></i> Descargar DOCX
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function exportarPDF() {
+    const form = document.getElementById('formExportar');
+    form.action = '{% url "generar_pdf" %}';
+    form.submit();
+}
+
+function exportarDOCX() {
+    const form = document.getElementById('formExportar');
+    form.action = '{% url "generar_docx" %}';
+    form.submit();
+}
+</script>
+{% endblock %}

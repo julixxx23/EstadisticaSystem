@@ -1,0 +1,94 @@
+{% extends 'analisis/base.html' %}
+
+{% block title %}Cargar Archivo - Análisis Estadístico{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="mb-0"><i class="bi bi-upload"></i> Cargar Archivo de Datos</h3>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <h5><i class="bi bi-info-circle"></i> Instrucciones:</h5>
+                    <ul class="mb-0">
+                        <li>Seleccione un archivo .txt con datos numéricos separados por comas</li>
+                        <li>Ejemplo de formato: 12,14,13,15,14,16,12,13,15,14</li>
+                        <li>El sistema detectará automáticamente si usar datos agrupados o no agrupados</li>
+                        <li>Si hay más de 5 valores únicos, se aplicará agrupación automática</li>
+                    </ul>
+                </div>
+
+                <form method="post" action="{% url 'cargar_archivo' %}" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="mb-4">
+                        <label for="archivo" class="form-label">
+                            <i class="bi bi-file-earmark-text"></i> Seleccione el archivo:
+                        </label>
+                        <input type="file" class="form-control" id="archivo" name="archivo"
+                               accept=".txt" required>
+                        <div class="form-text">Solo archivos .txt son permitidos</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-calculator"></i> Procesar y Analizar Datos
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4 class="mb-0"><i class="bi bi-question-circle"></i> ¿Qué hace este sistema?</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                            <div>
+                                <strong>Análisis Automático</strong>
+                                <p class="mb-0 text-muted">Calcula automáticamente frecuencias, media, varianza,
+                                desviación estándar y asimetría</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                            <div>
+                                <strong>Tablas Completas</strong>
+                                <p class="mb-0 text-muted">Genera tablas de distribución de frecuencia con todas
+                                las columnas necesarias</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                            <div>
+                                <strong>Exportación PDF/DOCX</strong>
+                                <p class="mb-0 text-muted">Descarga reportes profesionales con formato
+                                institucional personalizable</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="d-flex">
+                            <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+                            <div>
+                                <strong>Interpretación Automática</strong>
+                                <p class="mb-0 text-muted">Incluye interpretación de la asimetría de la
+                                distribución</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
